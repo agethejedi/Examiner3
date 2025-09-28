@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RiskXLabs — Examiner</title>
+  <link rel="stylesheet" href="./styles.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-label="RiskXLabs logo" class="logo">
+        <path d="M8 10l24-6 24 6v16c0 14-8 27-24 34C16 53 8 40 8 26V10z" fill="#0f1621" stroke="#00E5FF" stroke-width="2"/>
+        <path d="M28 16h8v8l6 10c0 4-4 6-10 6s-10-2-10-6l6-10v-8z" fill="#00E5FF" opacity="0.7"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Risk<span class="x">X</span>Labs</h1>
+        <div class="tagline">We Fight Fraud</div>
+      </div>
+    </div>
+    <nav class="menu">
+      <a href="#mission" class="menu-link">Mission</a>
+      <a href="#whyus" class="menu-link">Why Us</a>
+      <a href="#contact" class="menu-link">Contact</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <!-- Top row: Exhibit Submission & Risk Score (matched heights) -->
+    <div class="row top">
+      <section class="panel left">
+        <h2>Exhibit Submission</h2>
+        <div class="tabs">
+          <button type="button" class="tab active" data-tab="tab-email">Email/Text</button>
+          <button type="button" class="tab" data-tab="tab-checks">Checks</button>
+          <button type="button" class="tab" data-tab="tab-crypto">Crypto Wallet</button>
+        </div>
+
+        <!-- Email/Text -->
+        <div id="tab-email" class="tab-pane active scroll-pane">
+          <textarea id="emailInput" rows="6" placeholder="Paste email or text message content here"></textarea>
+          <div class="stack gap8">
+            <button id="scanEmailLinks" class="ghost small">Run Domain & .gov/.mil Checks</button>
+            <pre id="emailChecks" class="pre"></pre>
+          </div>
+          <div class="actions">
+            <button id="startEmail" class="primary">Start Analysis</button>
+            <button data-clear="emailInput" class="ghost">Clear</button>
+          </div>
+        </div>
+
+        <!-- Checks -->
+        <div id="tab-checks" class="tab-pane scroll-pane">
+          <div class="stack gap8">
+            <label class="file-btn">
+              <input type="file" id="checkUpload" accept="image/*"/>
+              <span>Upload Check Image</span>
+            </label>
+            <textarea id="checkPaste" rows="3" placeholder="Optional: paste parsed MICR/payee/amount here"></textarea>
+          </div>
+
+          <div class="grid-2 gap12 mtop10">
+            <div>
+              <h4>Thumbnail</h4>
+              <canvas id="thumbCanvas" width="240" height="160"></canvas>
+            </div>
+            <div>
+              <h4>Edge Controls</h4>
+              <div class="controls">
+                <label>Threshold <input type="range" id="edgeThreshold" min="20" max="140" value="70"/></label>
+                <label>Opacity <input type="range" id="edgeAlpha" min="10" max="90" value="35"/></label>
+                <label><input type="checkbox" id="toggleEdges" checked/> Show Edges</label>
+              </div>
+              <div class="stack gap6">
+                <button id="runOCR" class="primary small">Run OCR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mtop10">
+            <h4>Main Canvas</h4>
+            <canvas id="mainCanvas"></canvas>
+          </div>
+
+          <div class="grid-2 gap12 mtop10">
+            <div>
+              <h4>OCR Results</h4>
+              <pre id="ocrOutput" class="pre"></pre>
+            </div>
+            <div>
+              <h4>Routing (ABA) Validation</h4>
+              <div class="stack gap6">
+                <input id="abaInput" class="input" placeholder="Enter 9-digit routing number"/>
+                <div class="row gap6">
+                  <button id="validateABA" class="ghost small">Checksum</button>
+                  <button id="lookupABA" class="ghost small">Lookup (API)</button>
+                </div>
+                <div id="abaStatus" class="muted"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="startCheck" class="primary">Start Analysis</button>
+            <button data-clear="checkPaste" class="ghost">Clear</button>
+          </div>
+        </div>
+
+        <!-- Crypto -->
+        <div id="tab-crypto" class="tab-pane scroll-pane">
+          <textarea id="walletInput" rows="5" placeholder="Paste one or more wallet addresses (newline or comma separated)"></textarea>
+          <div class="networks">
+            <div class="label">Blockchain Networks:</div>
+            <div class="cols">
+              <label><input type="checkbox" class="net" value="Base" checked/> Base</label>
+              <label><input type="checkbox" class="net" value="Solana" checked/> Solana</label>
+              <label><input type="checkbox" class="net" value="Ethereum" checked/> Ethereum</label>
+              <label><input type="checkbox" class="net" value="Bitcoin" checked/> Bitcoin</label>
+              <label><input type="checkbox" class="net" value="Polygon" checked/> Polygon</label>
+              <label><input type="checkbox" class="net" value="Avalanche" checked/> Avalanche</label>
+              <label><input type="checkbox" class="net" value="Tron" checked/> Tron</label>
+              <label><input type="checkbox" class="net" value="Cardano" checked/> Cardano</label>
+              <label><input type="checkbox" class="net" value="Stellar" checked/> Stellar</label>
+              <label><input type="checkbox" class="net" value="Binance" checked/> Binance</label>
+              <label><input type="checkbox" class="net" value="Ripple" checked/> Ripple</label>
+              <label><input type="checkbox" class="net" value="Chainlink" checked/> Chainlink</label>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="startWallet" class="primary">Start Analysis</button>
+            <button data-clear="walletInput" class="ghost">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel right">
+        <h3>Risk Score</h3>
+        <div class="score-ring">
+          <canvas id="scoreRing" width="240" height="240"></canvas>
+          <div id="scoreValue" class="score-value">40</div>
+        </div>
+
+        <h3 class="mtop10">Risk Analysis</h3>
+        <!-- Smaller pie chart -->
+        <canvas id="riskPie" width="220" height="200"></canvas>
+      </section>
+    </div>
+
+    <!-- Bottom row: Flags list with descriptions (vertical) -->
+    <div class="row bottom">
+      <section class="panel bottom-panel">
+        <h3>Identified Risks</h3>
+        <div id="riskFlags" class="flags"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Anchors -->
+  <section id="mission" class="anchor"><h4>Mission</h4><p>Unite consumers, investigators, and enterprises under a common language, vision and platform.</p></section>
+  <section id="whyus" class="anchor"><h4>Why Us</h4><p>We can shift the balance of power from fraudsters to consumers and investigators.</p></section>
+  <section id="contact" class="anchor"><h4>Contact</h4><p>Email: team@riskxlabs.com</p></section>
+
+  <footer class="footer">
+    <span>&copy; 2025 RiskXLabs — Examiner</span>
+  </footer>
+
+  <script type="module" src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

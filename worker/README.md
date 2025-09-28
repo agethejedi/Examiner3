@@ -1,0 +1,1 @@
+# RiskXLabs Proxy (Cloudflare Worker)\n\nDeploy with `wrangler publish`. Set secrets: WHOIS_API_KEY, ETHERSCAN_API_KEY, optional ABA_UPSTREAM. Routes: /whois?domain=, /aba?rn=, /etherscan?module=...\n
